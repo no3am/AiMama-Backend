@@ -45,7 +45,12 @@ ${context.name ? `The user's name is ${context.name}.` : ''}`;
     return message.content[0].text;
 
   } catch (error) {
-    console.error('Claude API error:', error);
+    console.error('Claude API error:', {
+      message: error.message,
+      status: error.status,
+      type: error.type,
+      timestamp: new Date().toISOString(),
+    });
     throw new Error('Failed to get AI response');
   }
 }
