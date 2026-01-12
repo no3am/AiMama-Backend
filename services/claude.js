@@ -8,7 +8,7 @@ const anthropic = new Anthropic({
 
 /**
  * Send a message to Claude and get a response
- * @param {string} userMessage - The user's question
+ * @param {string|Array} userMessage - The user's question (string) or conversation history (array of messages)
  * @param {object} context - User profile and pregnancy data
  * @returns {Promise<string>} - AI response
  */
@@ -32,14 +32,22 @@ Important rules:
 ${context.currentWeek ? `The user is currently in week ${context.currentWeek} of pregnancy.` : ''}
 ${context.name ? `The user's name is ${context.name}.` : ''}`;
 
+    // Handle conversation history
+    let messagesToSend;
+    if (Array.isArray(userMessage)) {
+      // Conversation history provided - use last 10 messages to stay within token limits
+      messagesToSend = userMessage.slice(-10);
+    } else {
+      // Single message provided (backward compatibility)
+      messagesToSend = [{ role: 'user', content: userMessage }];
+    }
+
     // Call Claude API
     const message = await anthropic.messages.create({
       model: 'claude-3-5-haiku-20241022', // Fast, affordable, great quality
       max_tokens: 500,
       system: systemPrompt,
-      messages: [
-        { role: 'user', content: userMessage },
-      ],
+      messages: messagesToSend,
     });
 
     return message.content[0].text;
